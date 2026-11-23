@@ -592,6 +592,9 @@ def problems(st, for_check=False):
     used = [s for s in st["samples"] if s["use"]]
     if not st["account"]:
         add("error", "No allocation is set for this project.", "welcome")
+    from ngsflow import tools as toolmod
+    for prog, how in toolmod.missing(manifest.load().get("tools_listed")):
+        add("error", "The program %s was not found on this computer. %s" % (prog, how), "welcome")
     if not used:
         add("error", "No samples are selected. Add your sequencing files first.", "data")
     if not st["libraries"]:

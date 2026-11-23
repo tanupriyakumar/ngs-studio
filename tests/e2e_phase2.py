@@ -21,9 +21,9 @@ from ngsflow import manifest, runner          # noqa: E402
 
 ACCOUNT = sys.argv[1]
 WORK = os.path.join(REPO, "tests", "e2e_work")
-SRC = "/scratch/tpo5201/GMCF3812QC"
+SRC = os.environ.get("NGS_STUDIO_TEST_FASTQ", "/scratch/tpo5201/GMCF3812QC")       # three real samples; set these two to test elsewhere
 SAMPLES = ["3812-001-A1_S1_L001", "3812-016-BInput_S16_L001", "3812-025-E9_S25_L001"]
-LIB = "/projects/p30802/Tanu/SpyCatcher_Lib2_DNAworks"
+LIB = os.environ.get("NGS_STUDIO_TEST_LIB", "/projects/p30802/Tanu/SpyCatcher_Lib2_DNAworks")
 PY = os.path.join(REPO, "env", "bin", "python")
 COMPARE = ["count_matrix.csv", "qc_summary.tsv", "variant_ids.csv"] + ["counts/%s.csv" % s for s in SAMPLES]
 failures = []

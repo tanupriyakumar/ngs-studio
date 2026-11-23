@@ -4,8 +4,7 @@ A browser app for analysing cDNA display sequencing data on Northwestern's Quest
 You point it at your sequencing files and your library, and it takes you from reads to
 counts, plots and a report. No commands to type after it starts.
 
-> **Status: private, work in progress.** It runs on the author's Quest account today.
-> Some paths are still specific to that account; see [Before a lab-mate can use it](#before-a-lab-mate-can-use-it).
+> **Status: private, work in progress.** Built for Northwestern's Quest cluster.
 
 ## What it does
 
@@ -78,24 +77,37 @@ or changed. If you move them later, the app lets you relink them.
 
 ## Installing
 
+On a Quest login node, inside your project folder:
+
 ```
 git clone git@github.com:tanupriyakumar/ngs-studio.git
 cd ngs-studio
-install/install.sh <your-allocation>      # builds the Python environment as a Slurm job
-ln -s "$PWD/bin/ngs-studio" ~/.local/bin/ngs-studio
+install/install.sh <your-allocation>
 ```
 
-Classroom allocations (`e…`) are refused. PEAR 0.9.11 and cutadapt 4.2 must be available; their
-locations are set under `tools:` in `pipeline.yaml`.
+`install/install.sh` does two things. It sets up the `ngs-studio` command (a link in `~/.local/bin`), and it
+submits a Slurm job that builds the tool's own Python environment in `env/`, including cutadapt 4.2. The
+build takes about ten minutes; the log it names ends with `INSTALL OK` and lists where PEAR and cutadapt
+were found. Classroom allocations (`e…`) are refused.
 
-### Before a lab-mate can use it
+To update later: `ngs-studio stop`, `git pull`, and run `install/install.sh` again only if
+`install/environment.yml` changed.
 
-These are still specific to the author's account and need changing first:
+### PEAR
 
-- `pipeline.yaml` → `tools:` points at one user's copies of PEAR and cutadapt.
-- The "Standard adapter set" preset points at library files under `/projects/p30802/Tanu`.
-- The notebooks contain a hard-coded path to the tool.
-- The installer does not yet create the `ngs-studio` command (the `ln -s` line above does it by hand).
+PEAR is free for academic use but may not be redistributed, so it is not installed for you.
+
+- **Members of allocation p30802:** nothing to do. The lab copy of PEAR 0.9.11 listed in `pipeline.yaml` is used.
+- **Everyone else:** download PEAR 0.9.11 from https://www.h-its.org/software/pear-paired-end-read-merger/ and
+  add its location under `tools:` → `pear:` in `pipeline.yaml`, or set `NGS_STUDIO_PEAR=/path/to/pear`.
+
+If a program can't be found, the app says so on the Review page instead of failing later.
+
+### Still specific to the lab
+
+- The "Standard adapter set" preset offers library files under `/projects/p30802/Tanu`, readable by members of p30802 only. The adapters themselves work for anyone.
+- `ngs-studio` charges allocation p30802 unless you type another: `ngs-studio p12345`.
+- The end-to-end tests use three real samples and that same library; set `NGS_STUDIO_TEST_FASTQ` and `NGS_STUDIO_TEST_LIB` to run them elsewhere.
 
 ## What's inside
 

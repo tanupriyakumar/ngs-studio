@@ -18,6 +18,31 @@ PIPELINE_PYTHON = "/hpc/software/mamba/23.1.0/bin/python3"
 BCL_CONVERT = "/software/bcl-convert/4.3.6/usr/bin/bcl-convert"
 
 
+def _manifest_tools():
+    """PEAR and cutadapt as pipeline.yaml and this machine provide them (see ngsflow/tools.py). Read without PyYAML,
+    because the notebook kernel may not have it."""
+    from . import tools as toolmod
+    listed, cur = {}, None
+    path = os.path.join(toolmod.REPO, "pipeline.yaml")
+    if os.path.exists(path):
+        inside = False
+        for line in open(path):
+            if re.match(r"^tools:", line):
+                inside = True
+            elif inside and re.match(r"^\S", line):
+                break
+            elif inside:
+                m = re.match(r"^  (\w+):\s*([^#\[\s][^#]*)?", line)
+                if m:
+                    cur = m.group(1)
+                    listed[cur] = [m.group(2).strip()] if m.group(2) and m.group(2).strip() else []
+                else:
+                    m = re.match(r"^\s+-\s*([^#\s]+)", line)
+                    if m and cur:
+                        listed[cur].append(m.group(1))
+    return toolmod.resolve(listed)
+
+
 def _workdir(project_yaml):
     return os.path.join(os.path.dirname(os.path.abspath(project_yaml)), "ngsflow_out")
 
@@ -336,9 +361,7 @@ def write_project(project_dir, name, account, fastq_dir=None, run_dir=None, samp
                        "merge": {"cpus": 8, "mem": "16G", "time": "4:00:00"},
                        "count": {"cpus": 1, "mem": "32G", "time": "3:00:00"},
                        "summary": {"cpus": 1, "mem": "8G", "time": "0:30:00"}}, **res),
-        "tools": dict({"python": PIPELINE_PYTHON,
-                       "pear": "/home/tpo5201/p30802/Cydney/pear-0.9.11-linux-x86_64/bin/pear",
-                       "cutadapt": "/home/tpo5201/.local/bin/cutadapt",
+        "tools": dict({"python": PIPELINE_PYTHON, "pear": _manifest_tools()["pear"], "cutadapt": _manifest_tools()["cutadapt"],
                        "bcl_convert": BCL_CONVERT, "env_setup": []}, **(tools or {})),
         "fastq_dir": os.path.abspath(fastq_dir) if fastq_dir else os.path.join(project_dir, "fastq"),
         "lane": lane, "exclude_samples": ["Undetermined"], "sample_pattern": sample_pattern,

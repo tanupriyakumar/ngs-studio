@@ -22,7 +22,7 @@ from studio.server import COOKIE, create_app    # noqa: E402
 wz.HOME = os.path.join(WORK, "home")
 ACCOUNT = sys.argv[1]
 FASTQ = os.path.join(REPO, "tests", "e2e_work", "fastq")
-LIB = "/projects/p30802/Tanu/SpyCatcher_Lib2_DNAworks"
+LIB = os.environ.get("NGS_STUDIO_TEST_LIB", "/projects/p30802/Tanu/SpyCatcher_Lib2_DNAworks")
 LIBFILES = [LIB + "/SpyCatcher_Lib2_combined_random_split1.csv", LIB + "/SpyCatcher_Lib2_combined_random_split2_with_standard.csv"]
 NAMES = ["A1_test", "BInput_test", "E9_test"]
 failures = []

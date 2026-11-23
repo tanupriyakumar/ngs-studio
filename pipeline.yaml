@@ -4,10 +4,13 @@
 manifest_version: "0.2"
 engine: ngsflow            # confirmed by the project owner 2026-11-22
 
-# External tools. Versions are the ones the pipeline was validated with; do not change them silently.
+# Outside programs. The pipeline was validated with PEAR 0.9.11 and cutadapt 4.2; do not change versions silently.
+# For each program the first location that exists is used: NGS_STUDIO_PEAR / NGS_STUDIO_CUTADAPT if set, then the
+# locations listed here, then this tool's own environment (env/bin), then your PATH. See ngsflow/tools.py.
 tools:
-  pear: /home/tpo5201/p30802/Cydney/pear-0.9.11-linux-x86_64/bin/pear        # PEAR 0.9.11
-  cutadapt: /home/tpo5201/.local/bin/cutadapt                                # cutadapt 4.2
+  pear:                       # PEAR may not be redistributed, so it is not installed for you. Add your copy's location here.
+    - /projects/p30802/Cydney/pear-0.9.11-linux-x86_64/bin/pear     # lab copy, readable by members of p30802
+  cutadapt: []                # installed into env/ by install/install.sh
 max_parallel: 20            # at most this many array tasks of one step run at once
 
 # What the pipeline does, in the words shown to the user (Welcome and Review screens). Edit freely.

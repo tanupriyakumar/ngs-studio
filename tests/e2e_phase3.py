@@ -21,7 +21,7 @@ wz.HOME = os.path.join(WORK, "home")           # keep the test out of the real p
 ACCOUNT = sys.argv[1]
 FASTQ = os.path.join(REPO, "tests", "e2e_work", "fastq")
 REF = os.path.join(REPO, "tests", "e2e_work", "reference", "ngsflow_out")
-LIB = "/projects/p30802/Tanu/SpyCatcher_Lib2_DNAworks"
+LIB = os.environ.get("NGS_STUDIO_TEST_LIB", "/projects/p30802/Tanu/SpyCatcher_Lib2_DNAworks")
 failures = []
 
 

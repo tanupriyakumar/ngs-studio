@@ -4,6 +4,8 @@ import re
 
 import yaml
 
+from . import tools
+
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEFAULT = os.path.join(REPO, "pipeline.yaml")
 PLACEHOLDERS = {"python", "project_yaml", "array_index", "run_dir", "spec_json"}
@@ -56,6 +58,8 @@ def load(path=None):
     if errors:
         raise ManifestError("%s is not valid:\n  - %s" % (path, "\n  - ".join(errors)))
     m["_path"] = os.path.abspath(path)
+    m["tools_listed"] = m.get("tools") or {}
+    m["tools"] = tools.resolve(m["tools_listed"])        # found on this machine, not tied to one account
     return m
 
 
