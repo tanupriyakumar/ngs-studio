@@ -1,0 +1,11 @@
+env/
+__pycache__/
+*.pyc
+.pytest_cache/
+install/logs/
+tests/logs/
+tests/e2e_work/
+tests/e2e_work3/
+tests/e2e_work*/
+*.egg-info/
+.ipynb_checkpoints/

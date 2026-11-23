@@ -1,0 +1,129 @@
+# pipeline.yaml: the step manifest. ngsflow/runner.py builds every job from this file.
+# One entry per step. A GUI would build its forms from `parameters` and its jobs from `command` + `slurm`.
+# Resources are measured on Quest (docs/PIPELINE_INVENTORY.md, section 5) plus a margin; `scale` says what they grow with.
+manifest_version: "0.2"
+engine: ngsflow            # confirmed by the project owner 2026-11-22
+
+# External tools. Versions are the ones the pipeline was validated with; do not change them silently.
+tools:
+  pear: /home/tpo5201/p30802/Cydney/pear-0.9.11-linux-x86_64/bin/pear        # PEAR 0.9.11
+  cutadapt: /home/tpo5201/.local/bin/cutadapt                                # cutadapt 4.2
+max_parallel: 20            # at most this many array tasks of one step run at once
+
+# What the pipeline does, in the words shown to the user (Welcome and Review screens). Edit freely.
+stages:
+  - tool: PEAR
+    title: Merge the two reads
+    objective: >
+      Every DNA molecule is read twice, once from each end (Read 1 and Read 2). PEAR lines the two up where
+      they overlap and joins them into one full-length read. Where they overlap, each read checks the other,
+      which removes many sequencing errors.
+    result: One read per molecule.
+  - tool: cutadapt
+    title: Trim the adapters
+    objective: >
+      Every read has the same constant pieces (adapters) on both sides of the part you care about. cutadapt
+      finds them, cuts them off, and turns every read the same way round. Reads in which the adapters
+      are not found are kept as they are; they cannot match your library, so they count as not matching.
+    result: Only the variable part of each read.
+  - tool: seqkit
+    title: Keep just the sequences
+    objective: >
+      Sequencing files store a quality score for every letter. After merging and trimming only the letters
+      matter, so each read is reduced to its plain sequence (FASTQ to FASTA). In this tool that happens
+      inside the counting step, so seqkit itself is not needed.
+    result: A plain list of sequences.
+  - tool: Matching counts
+    title: Count each library sequence
+    objective: >
+      Each read is compared with your library. An exact match adds one to that library sequence's count.
+      Reads that match nothing are counted too, so you can see how much of the sequencing is your library.
+    result: A table of how many times each library sequence was seen in each sample.
+
+steps:
+  - name: prepare
+    label: Find the read files
+    command: "{python} -m ngsflow.worker {project_yaml} prepare"
+    inputs: [fastq_dir or samples.csv]
+    outputs: [samples.tsv]
+    per_sample: false
+    slurm: {cpus: 1, mem: 2G, time: "0:10:00"}
+    lessons: [fastq-file, two-reads-one-molecule]
+
+  - name: check
+    label: Check my reads
+    command: "{python} -m ngsflow.worker {project_yaml} check"
+    inputs: [samples.tsv, adapter sets, libraries]
+    outputs: [check/check.json, check/check.txt]
+    per_sample: false
+    blocks_next_on_failure: true
+    parameters:
+      - {key: check.reads, type: int, default: 20000, min: 1000, max: 200000,
+         label: Reads to test per sample, help: A small sample is enough to see whether the adapters and library fit., advanced: true}
+    slurm: {cpus: 4, mem: 4G, time: "0:30:00"}
+    lessons: [adapters-and-overlap, finding-your-designs]
+
+  - name: merge
+    label: "Merge the two reads (PEAR), then trim the adapters (cutadapt)"
+    command: "{python} -m ngsflow.worker {project_yaml} merge {array_index}"
+    inputs: [R1, R2]
+    outputs: ["cutadapt/{sample}.fastq", "pear/{sample}.log", "qc/{sample}.merge.json"]
+    per_sample: true
+    parameters:
+      - {key: five_prime_flank, type: dna, default: null, label: 5' adapter, help: The constant sequence before the region you count.}
+      - {key: three_prime_flank, type: dna, default: null, label: 3' adapter, help: The constant sequence after the region you count.}
+      - {key: mode, type: choice, choices: [pear, paired, r1_only], default: pear, label: Read pairs,
+         help: Merge the two reads when they overlap. Use paired when they do not.}
+      - {key: either_orientation, type: bool, default: true, label: Reads can come from either strand}
+      - {key: error_rate, type: float, default: 0.1, min: 0, max: 0.3, label: Allowed mismatch, advanced: true}
+      - {key: keep_5p, type: int, default: 80, min: 10, max: 300, label: Bases kept from the insert start (paired mode), advanced: true}
+      - {key: keep_3p, type: int, default: 80, min: 10, max: 300, label: Bases kept from the insert end (paired mode), advanced: true}
+    slurm: {cpus: 8, mem: 2G, time: "1:00:00", scale: "about 1 minute per million read pairs"}
+    lessons: [adapters-and-overlap]
+
+  - name: count
+    label: Keep just the sequences and count each library sequence
+    command: "{python} -m ngsflow.worker {project_yaml} count {array_index}"
+    inputs: ["cutadapt/{sample}.fastq", library CSV(s)]
+    outputs: ["counts/{sample}.csv", "qc/{sample}.count.json"]
+    per_sample: true
+    parameters:
+      - {key: libraries, type: library_list, required: true, label: Reference library,
+         help: A CSV of your designed sequences. Only reads that exactly match a design are counted.}
+      - {key: read_trim_start, type: int, default: 0, min: 0, max: 500, label: Extra bases to remove from the read start, advanced: true}
+      - {key: read_trim_end, type: int, default: 0, min: 0, max: 500, label: Extra bases to remove from the read end, advanced: true}
+      - {key: count.min_count, type: int, default: 1, min: 1, max: 100, label: Smallest count to keep, advanced: true}
+    slurm: {cpus: 1, mem: 4G, time: "1:00:00", scale: "memory about 0.4 GB per million unique sequences"}
+    lessons: [finding-your-designs, reads-to-counts]
+
+  - name: summary
+    label: Combine samples and build the QC report
+    command: "{python} -m ngsflow.worker {project_yaml} summary"
+    inputs: ["counts/*.csv", "qc/*.json"]
+    outputs: [qc_summary.tsv, count_matrix.csv, variant_ids.csv, report.html]
+    per_sample: false
+    slurm: {cpus: 1, mem: 4G, time: "0:30:00"}
+    lessons: [replicates-and-noise]
+
+  - name: reports
+    label: Build the result reports and plots
+    command: "{python} -m ngsflow.worker {project_yaml} reports"
+    inputs: ["counts/*.csv", "qc/*.json", library CSV(s)]
+    outputs: ["reports/combined_counts_*.csv", reports/percent_matching.csv, reports/read_lengths.csv, reports/unmatched_translated.csv,
+              reports/read_funnel.csv, "reports/*.png", "reports/*.pdf", reports/run_report.html, reports/methods.txt, run.json]
+    per_sample: false
+    slurm: {cpus: 1, mem: 16G, time: "1:00:00", scale: "memory grows with library size x number of samples"}
+    lessons: [replicates-and-noise]
+
+  - name: enrich
+    label: Enrichment against a reference sample
+    on_request: true
+    command: "{python} -m ngsflow.worker {project_yaml} enrich {spec_json}"
+    inputs: [count_matrix.csv]
+    outputs: ["enrichment/{tag}.csv", "enrichment/{tag}_top100.csv", "enrichment/{tag}.png"]
+    parameters:
+      - {key: input, type: sample, required: true, label: Compare against}
+      - {key: selected, type: sample_list, required: true, label: Samples to compare}
+      - {key: min_input, type: int, default: 5, min: 1, max: 1000, label: Smallest reference count to keep}
+    slurm: {cpus: 1, mem: 4G, time: "0:30:00"}
+    lessons: [what-enrichment-means]

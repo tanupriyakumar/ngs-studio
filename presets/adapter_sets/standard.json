@@ -1,0 +1,27 @@
+{
+ "five_prime_flank": "TCGGCTTCGCATACG",
+ "three_prime_flank": "CACGAGGGTGGAGGT",
+ "mode": "pear",
+ "either_orientation": true,
+ "error_rate": 0.1,
+ "keep_5p": null,
+ "keep_3p": null,
+ "cutadapt_extra_args": [],
+ "libraries": [
+  {
+   "path": "/projects/p30802/Tanu/SpyCatcher_Lib2_DNAworks/SpyCatcher_Lib2_combined_random_split1.csv",
+   "seq_col": 1,
+   "id_col": 0,
+   "name": "SpyCatcher_Lib2_combined_random_split1"
+  },
+  {
+   "path": "/projects/p30802/Tanu/SpyCatcher_Lib2_DNAworks/SpyCatcher_Lib2_combined_random_split2_with_standard.csv",
+   "seq_col": 1,
+   "id_col": 0,
+   "name": "SpyCatcher_Lib2_combined_random_split2_with_standard"
+  }
+ ],
+ "read_trim_start": 0,
+ "read_trim_end": 0,
+ "label": "Standard adapter set"
+}

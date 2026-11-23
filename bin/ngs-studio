@@ -1,0 +1,121 @@
+#!/bin/bash
+# cDNA Display Studio launcher. Runs on a login node and does only light things there:
+# reads your allocations, submits the session job, watches the queue, prints how to connect.
+#   ngs-studio                 start (or reconnect to) your session
+#   ngs-studio stop            end your session (analysis jobs keep running)
+#   ngs-studio p12345           charge another allocation for this session (default: p30802)
+set -uo pipefail
+REPO="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"
+HOME_DIR="$HOME/.cdna-studio"; mkdir -p "$HOME_DIR"; chmod 700 "$HOME_DIR"
+LOGIN_HOST="${CDNA_STUDIO_LOGIN:-login.quest.northwestern.edu}"
+HOURS=4
+say() { printf '%s\n' "$*"; }
+
+running_job() { squeue -u "$USER" -n ngs-studio,cdna-studio -h -o "%i %T" 2>/dev/null | head -1; }
+
+if [ "${1:-}" = "stop" ]; then
+  read -r JOB _ <<<"$(running_job)"
+  if [ -n "${JOB:-}" ]; then scancel "$JOB"; say "Your session ($JOB) is stopping. Analysis jobs you started keep running."
+  else say "No session is running."; fi
+  exit 0
+fi
+
+# ---- which allocation to charge: p30802 unless another is typed (never remembered) ----
+usable_accounts() {
+  for g in $(groups); do
+    case "$g" in
+      p[0-9]*) echo "$g" ;;
+      b[0-9]*) [ -n "$(sinfo -h -p "$g" -o %R 2>/dev/null | head -1)" ] && echo "$g" ;;   # Priority Access: own partition only
+    esac
+  done | sort -u
+}
+DEFAULT_ACCOUNT="${NGS_STUDIO_ACCOUNT:-p30802}"       # the lab's usual allocation; type --account NAME for another
+ACCOUNT=""
+case "${1:-}" in
+  --account) ACCOUNT="${2:-}" ;;                       # also accepted
+  [pb][0-9]*) ACCOUNT="$1" ;;                          # ngs-studio p32553
+  "") ;;
+  *) say "I don't understand '$1'. Use:  ngs-studio   |   ngs-studio <allocation>   |   ngs-studio stop"; exit 1 ;;
+esac
+TYPED="$ACCOUNT"
+mapfile -t ACCTS < <(usable_accounts)
+if [ "${#ACCTS[@]}" -eq 0 ]; then
+  say "I couldn't find a Quest allocation for you. Ask your lab to add you to its allocation, then try again."; exit 1
+fi
+has() { local a; for a in "${ACCTS[@]}"; do [ "$a" = "$1" ] && return 0; done; return 1; }
+if [ -n "$ACCOUNT" ] && ! has "$ACCOUNT"; then
+  say "Allocation '$ACCOUNT' can't be used here. Yours are: ${ACCTS[*]}"; exit 1
+fi
+if [ -z "$ACCOUNT" ]; then
+  if has "$DEFAULT_ACCOUNT"; then ACCOUNT="$DEFAULT_ACCOUNT"
+  elif [ "${#ACCTS[@]}" -eq 1 ]; then ACCOUNT="${ACCTS[0]}"
+  else
+    say "You are not in the lab's usual allocation ($DEFAULT_ACCOUNT). Which of yours should this be charged to?"
+    select a in "${ACCTS[@]}"; do [ -n "${a:-}" ] && ACCOUNT="$a" && break; done
+  fi
+fi
+say "Charging allocation $ACCOUNT.  (To use another:  ngs-studio <allocation>, for example  ngs-studio p32553)"
+case "$ACCOUNT" in p*) PARTITION=short ;; *) PARTITION="$ACCOUNT" ;; esac
+
+if [ ! -x "$REPO/env/bin/python" ]; then
+  say "cDNA Display Studio isn't installed yet. Ask the maintainer to run:  $REPO/install/install.sh <allocation>"; exit 1
+fi
+
+# ---- start a session, or reconnect to the one already running ----
+read -r JOB STATE <<<"$(running_job)"
+if [ -n "${JOB:-}" ]; then
+  say "You already have a session (job $JOB). Reconnecting to it."
+  [ -n "$TYPED" ] && say "It keeps the allocation it was started with. To switch to $TYPED: ngs-studio stop, then ngs-studio $TYPED"
+else
+  JOB=$(sbatch --parsable <<SBATCH
+#!/bin/bash
+#SBATCH --account=$ACCOUNT
+#SBATCH --partition=$PARTITION
+#SBATCH --time=$HOURS:00:00
+#SBATCH --nodes=1
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=1
+#SBATCH --mem=4G
+#SBATCH --job-name=ngs-studio
+#SBATCH --output=$HOME_DIR/session_%j.log
+cd "$REPO"
+export PYTHONPATH="$REPO"
+exec "$REPO/env/bin/python" -m studio.server --session-file "$HOME_DIR/session_\${SLURM_JOB_ID}.txt"
+SBATCH
+  ) || { say "The scheduler refused the session job. Details are above."; exit 1; }
+  JOB="${JOB%%;*}"
+  say "Starting your session (job $JOB) on allocation $ACCOUNT, $PARTITION queue, for up to $HOURS hours."
+fi
+
+SESSION="$HOME_DIR/session_$JOB.txt"
+printf 'Waiting for a compute node'
+for _ in $(seq 1 180); do                       # up to 30 minutes, one light queue check every 10 s
+  [ -s "$SESSION" ] && break
+  if [ -z "$(squeue -h -j "$JOB" -o %i 2>/dev/null)" ]; then
+    say ""; say "The session stopped before it was ready. The last lines of its log:"; tail -n 8 "$HOME_DIR/session_$JOB.log" 2>/dev/null; exit 1
+  fi
+  printf '.'; sleep 10
+done
+say ""
+if [ ! -s "$SESSION" ]; then
+  say "The cluster is busy and your session is still waiting in the queue (job $JOB)."
+  say "Type  ngs-studio  again in a few minutes to connect."; exit 0
+fi
+read -r NODE PORT TOKEN < "$SESSION"
+
+cat <<MSG
+
+Your session is ready. Two steps to open it:
+
+  1) On YOUR LAPTOP, open a new terminal window, paste this line and press Enter.
+     Enter your NetID password and two-step code if asked. It will then sit there quietly: leave it open.
+
+       ssh -N -L $PORT:$NODE:$PORT $USER@$LOGIN_HOST
+
+  2) Open this link in your browser:
+
+       http://localhost:$PORT/?token=$TOKEN
+
+Keep the link to yourself: it opens your session.
+To end the session:  ngs-studio stop    (analysis jobs you started keep running)
+MSG

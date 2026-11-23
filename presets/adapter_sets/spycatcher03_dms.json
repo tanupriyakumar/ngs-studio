@@ -1,0 +1,14 @@
+{
+ "label": "SpyCatcher03_DMS",
+ "five_prime_flank": "GATATGACCACGGAGGAGGAC",
+ "three_prime_flank": "GGTGAGGCGACCGAGGGTGAC",
+ "mode": "pear",
+ "either_orientation": true,
+ "error_rate": 0.1,
+ "keep_5p": null,
+ "keep_3p": null,
+ "cutadapt_extra_args": [],
+ "read_trim_start": 0,
+ "read_trim_end": 0,
+ "libraries": []
+}

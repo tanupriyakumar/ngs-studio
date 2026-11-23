@@ -1,0 +1,22 @@
+#!/bin/bash
+# Phase 2 acceptance test on real data, INSIDE A SLURM JOB (it submits further jobs itself).  Usage: bin/run-e2e <slurm-account>
+set -euo pipefail
+ACCOUNT="${1:?usage: bin/run-e2e <slurm-account>}"
+REPO="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"
+mkdir -p "$REPO/tests/logs"
+JOB=$(sbatch --parsable <<SBATCH
+#!/bin/bash
+#SBATCH --account=$ACCOUNT
+#SBATCH --partition=short
+#SBATCH --time=2:00:00
+#SBATCH --nodes=1
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=4
+#SBATCH --mem=8G
+#SBATCH --job-name=ngs-studio-e2e
+#SBATCH --output=$REPO/tests/logs/e2e_%j.log
+cd "$REPO"
+"$REPO/env/bin/python" tests/e2e_phase2.py $ACCOUNT
+SBATCH
+)
+echo "Submitted end-to-end test as job ${JOB%%;*}. Log: $REPO/tests/logs/e2e_${JOB%%;*}.log"

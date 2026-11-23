@@ -1,0 +1,14 @@
+# cDNA Display Studio environment. Built by install/install.sh inside a Slurm job (never on a login node).
+# After a successful build the exact package list is written to install/env.lock.txt.
+name: ngs-studio
+channels: [conda-forge]
+dependencies:
+  - python=3.11
+  - fastapi=0.115
+  - uvicorn=0.32
+  - pyyaml=6
+  - tqdm=4
+  - pandas=2.2
+  - matplotlib-base=3.9
+  - pytest=8
+  - httpx=0.27

@@ -1,0 +1,23 @@
+#!/bin/bash
+# Run the automated tests INSIDE A SLURM JOB (tests never run on a login node).  Usage: bin/run-tests <slurm-account>
+set -euo pipefail
+ACCOUNT="${1:?usage: bin/run-tests <slurm-account>}"
+REPO="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"
+mkdir -p "$REPO/tests/logs"
+JOB=$(sbatch --parsable <<SBATCH
+#!/bin/bash
+#SBATCH --account=$ACCOUNT
+#SBATCH --partition=short
+#SBATCH --time=0:15:00
+#SBATCH --nodes=1
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=1
+#SBATCH --mem=4G
+#SBATCH --job-name=ngs-studio-tests
+#SBATCH --output=$REPO/tests/logs/tests_%j.log
+cd "$REPO"
+export PYTHONPATH="$REPO"
+"$REPO/env/bin/python" -m pytest tests -q -p no:cacheprovider
+SBATCH
+)
+echo "Submitted tests as job ${JOB%%;*}. Log: $REPO/tests/logs/tests_${JOB%%;*}.log"

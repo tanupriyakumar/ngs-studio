@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="cDNA display: a protein joined to its cDNA">
+<circle cx="50" cy="50" r="47" fill="#FFB703" stroke="#FB8500" stroke-width="3"/>
+<path d="M19.5 62v8M22.4 62v8M25.3 62v8M28.2 62v8M31.1 62v8M34.0 62v8M36.9 62v8M39.8 62v8M42.7 62v8M45.6 62v8M48.5 62v8M51.4 62v8M54.3 62v8M57.2 62v8M60.1 62v8M63.0 62v8M65.9 62v8M68.8 62v8M71.7 62v8M74.6 62v8M77.5 62v8M80.4 62v8" fill="none" stroke="#14248A" stroke-width="1.3"/>
+<path d="M18 62H82M18 70H82" fill="none" stroke="#14248A" stroke-width="2.2" stroke-linecap="round"/>
+<path d="M56 61.3H82" fill="none" stroke="#023047" stroke-width="3.4" stroke-linecap="round"/>
+<path d="M63 61V45" fill="none" stroke="#023047" stroke-width="3.6"/>
+<circle cx="63" cy="42.5" r="4.8" fill="#023047"/>
+<path d="M65.5 39.5c4.5-3.5 3-12.5-2.5-14.5c-4.5-1.500-6 4.500-1.500 5.500c5.500 1 9.500-6 7-11.500c5.500-3.500 10 2.500 6.500 8.500c-2.500 5-8.500 4.500-6.500 9.500c2 4.500 9.500 2.500 9.500-4c0-5.500-6.500-6.500-10.500-3" fill="none" stroke="#023047" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M33.500 52.500C37 44 46.500 37.500 56.500 35.500" fill="none" stroke="#023047" stroke-width="1.9" stroke-linecap="round"/>
+<path d="M30.500 57.500l0.800-7.600 5.600 4.300zM61 34.800l-6.800-3.300 1 7.200z" fill="#023047"/>
+</svg>
