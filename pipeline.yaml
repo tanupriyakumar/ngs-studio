@@ -1,6 +1,6 @@
 # pipeline.yaml: the step manifest. ngsflow/runner.py builds every job from this file.
 # One entry per step. A GUI would build its forms from `parameters` and its jobs from `command` + `slurm`.
-# Resources are measured on Quest (docs/PIPELINE_INVENTORY.md, section 5) plus a margin; `scale` says what they grow with.
+# Resources are measured on Quest plus a margin; `scale` says what they grow with.
 manifest_version: "0.2"
 engine: ngsflow            # confirmed by the project owner 2026-11-22
 

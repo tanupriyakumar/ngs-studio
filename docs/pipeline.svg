@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 400" role="img" aria-label="The four stages: PEAR merges the two reads, cutadapt trims the adapters, sequences are kept, and each library sequence is counted">
+<rect width="1280" height="400" rx="28" fill="#0A4563"/>
+<rect x="1" y="1" width="1278" height="398" rx="27" fill="none" stroke="#2A6583" stroke-width="2"/>
+<rect x="40" y="36" width="280" height="328" rx="20" fill="#023047"/>
+<circle cx="82" cy="78" r="20" fill="#FFB703"/><text x="82" y="85" text-anchor="middle" font-family="Nunito, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-weight="800" font-size="20" fill="#023047">1</text>
+<rect x="114" y="60" width="66" height="36" rx="18" fill="#FFB703"/><text x="147" y="84" text-anchor="middle" font-family="Nunito, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-weight="800" font-size="16" fill="#023047">PEAR</text>
+<text x="62" y="138" font-family="Nunito, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-weight="800" font-size="19" fill="#EAF4F8">Merge the two reads</text>
+<text x="62" y="168" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14.5" fill="#EAF4F8">Every DNA molecule is read</text>
+<text x="62" y="190" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14.5" fill="#EAF4F8">twice, once from each end.</text>
+<text x="62" y="212" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14.5" fill="#EAF4F8">PEAR lines the two reads up</text>
+<text x="62" y="234" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14.5" fill="#EAF4F8">where they overlap and joins</text>
+<text x="62" y="256" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14.5" fill="#EAF4F8">them into one.</text>
+<text x="62" y="318" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14.5" fill="#B5CFDA">One read per molecule.</text>
+<text x="62" y="296" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-weight="700" font-size="15" fill="#FFB703">You get</text>
+<path d="M325 200h16m-6-6l6 6-6 6" fill="none" stroke="#FB8500" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="347" y="36" width="280" height="328" rx="20" fill="#023047"/>
+<circle cx="389" cy="78" r="20" fill="#FFB703"/><text x="389" y="85" text-anchor="middle" font-family="Nunito, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-weight="800" font-size="20" fill="#023047">2</text>
+<rect x="421" y="60" width="103" height="36" rx="18" fill="#FFB703"/><text x="472" y="84" text-anchor="middle" font-family="Nunito, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-weight="800" font-size="16" fill="#023047">cutadapt</text>
+<text x="369" y="138" font-family="Nunito, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-weight="800" font-size="19" fill="#EAF4F8">Trim the adapters</text>
+<text x="369" y="168" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14.5" fill="#EAF4F8">Every read has the same</text>
+<text x="369" y="190" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14.5" fill="#EAF4F8">constant pieces (adapters)</text>
+<text x="369" y="212" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14.5" fill="#EAF4F8">on both sides. cutadapt finds</text>
+<text x="369" y="234" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14.5" fill="#EAF4F8">them and cuts them off.</text>
+<text x="369" y="318" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14.5" fill="#B5CFDA">Only the variable part of</text>
+<text x="369" y="339" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14.5" fill="#B5CFDA">each read.</text>
+<text x="369" y="296" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-weight="700" font-size="15" fill="#FFB703">You get</text>
+<path d="M632 200h16m-6-6l6 6-6 6" fill="none" stroke="#FB8500" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="654" y="36" width="280" height="328" rx="20" fill="#023047"/>
+<circle cx="696" cy="78" r="20" fill="#FFB703"/><text x="696" y="85" text-anchor="middle" font-family="Nunito, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-weight="800" font-size="20" fill="#023047">3</text>
+<rect x="728" y="60" width="85" height="36" rx="18" fill="#FFB703"/><text x="770" y="84" text-anchor="middle" font-family="Nunito, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-weight="800" font-size="16" fill="#023047">seqkit</text>
+<text x="676" y="138" font-family="Nunito, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-weight="800" font-size="19" fill="#EAF4F8">Keep just the sequences</text>
+<text x="676" y="168" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14.5" fill="#EAF4F8">Quality scores are dropped</text>
+<text x="676" y="190" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14.5" fill="#EAF4F8">and each read becomes a</text>
+<text x="676" y="212" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14.5" fill="#EAF4F8">plain sequence. This happens</text>
+<text x="676" y="234" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14.5" fill="#EAF4F8">inside the counting step.</text>
+<text x="676" y="318" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14.5" fill="#B5CFDA">A plain list of sequences.</text>
+<text x="676" y="296" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-weight="700" font-size="15" fill="#FFB703">You get</text>
+<path d="M939 200h16m-6-6l6 6-6 6" fill="none" stroke="#FB8500" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="961" y="36" width="280" height="328" rx="20" fill="#023047"/>
+<circle cx="1003" cy="78" r="20" fill="#FFB703"/><text x="1003" y="85" text-anchor="middle" font-family="Nunito, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-weight="800" font-size="20" fill="#023047">4</text>
+<rect x="1035" y="60" width="168" height="36" rx="18" fill="#FFB703"/><text x="1119" y="84" text-anchor="middle" font-family="Nunito, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-weight="800" font-size="16" fill="#023047">Matching counts</text>
+<text x="983" y="138" font-family="Nunito, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-weight="800" font-size="19" fill="#EAF4F8">Count library sequences</text>
+<text x="983" y="168" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14.5" fill="#EAF4F8">Each read is compared with</text>
+<text x="983" y="190" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14.5" fill="#EAF4F8">your library. An exact match</text>
+<text x="983" y="212" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14.5" fill="#EAF4F8">adds one to that sequence.</text>
+<text x="983" y="234" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14.5" fill="#EAF4F8">Reads that match nothing</text>
+<text x="983" y="256" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14.5" fill="#EAF4F8">are counted too.</text>
+<text x="983" y="318" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14.5" fill="#B5CFDA">Counts per library sequence,</text>
+<text x="983" y="339" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14.5" fill="#B5CFDA">per sample.</text>
+<text x="983" y="296" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-weight="700" font-size="15" fill="#FFB703">You get</text>
+</svg>

@@ -9,3 +9,4 @@ tests/e2e_work3/
 tests/e2e_work*/
 *.egg-info/
 .ipynb_checkpoints/
+docs/PIPELINE_INVENTORY.md
